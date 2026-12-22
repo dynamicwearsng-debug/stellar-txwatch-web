@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { WatchedContract } from '@/types'
-import { truncateId, explorerContractUrl } from '@/lib/stellar'
+import { truncateId, explorerContractUrl, EXPLORERS } from '@/lib/stellar'
+import { useExplorerPreference } from '@/hooks/useExplorerPreference'
 import NetworkBadge from '@/components/NetworkBadge'
 import CopyButton from '@/components/CopyButton'
 
@@ -29,6 +30,9 @@ export default function ContractHeader({
   const router = useRouter()
   const [showShareCopied, setShowShareCopied] = useState(false)
   const [showQr, setShowQr] = useState(false)
+  const explorer = useExplorerPreference()
+  const explorerUrl = explorerContractUrl(contract.network, contract.contract_id, explorer)
+  const explorerName = EXPLORERS.find((e) => e.id === explorer)?.name ?? 'Stellar Expert'
 
   const handleShareLink = async () => {
     try {
@@ -60,7 +64,7 @@ export default function ContractHeader({
         </div>
         <div className="flex items-center gap-2">
           <a
-            href={explorerContractUrl(contract.network, contract.contract_id)}
+            href={explorerUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="text-sm font-mono text-indigo-400 hover:text-indigo-300 transition-colors break-all"
@@ -68,6 +72,18 @@ export default function ContractHeader({
             {truncateId(contract.contract_id, 12)}
           </a>
           <CopyButton text={contract.contract_id} />
+          <a
+            href={explorerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-zinc-700 hover:border-zinc-500 text-xs text-zinc-300 hover:text-zinc-100 transition-colors"
+            aria-label={`View contract on ${explorerName}`}
+          >
+            {explorerName}
+            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
           <button
             type="button"
             onClick={() => setShowQr(true)}
